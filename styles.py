@@ -830,6 +830,8 @@ HOME_V2_CSS = """
 .mm-memorow small { grid-column: 2; font-size: 13px; opacity: .78; margin-top: 2px; }
 .mm-memoempty { font-size: 16px; font-weight: 700; padding: 4px 0 2px; }
 .mm-memoempty small { display: block; font-size: 13px; font-weight: 500; opacity: .78; margin-top: 4px; }
+/* (2026-12-11) 메모 칸은 간격이 0이라 글 상자의 기본 아래 여백(-16px)만큼 '오늘부터 식단 만들기'가 안내 글과 겹쳤어요 */
+.st-key-homememo [data-testid="stMarkdownContainer"]:has(.mm-memoempty) { margin-bottom: 0 !important; }
 .st-key-homememo [class*="st-key-todaymeal_"] { margin-bottom: 0; }
 .st-key-homememo [class*="st-key-today_open_"] button { border-radius: 6px !important; }
 .st-key-homememo [class*="st-key-today_open_"] button:hover { background: rgba(0, 0, 0, .04) !important; }
