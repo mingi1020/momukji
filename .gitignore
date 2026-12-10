@@ -1,0 +1,30 @@
+# 모먹지? — 깃허브에 올리지 않는 파일 (내 PC 에는 그대로 남아요)
+
+# 실제 기록이 든 DB (식단·냉장고·가계부) 와 백업
+data/
+backup/
+*.accdb
+*.laccdb
+*.mdb
+*.db
+*.sqlite
+*.sqlite3
+
+# 키·비밀 정보 (키는 Windows 환경변수에만 넣어요)
+.env
+.env.*
+.streamlit/secrets.toml
+
+# 이 PC 전용 설정 (폴더 경로가 들어 있어요)
+.claude/
+
+# 사업·기획 자료 (피치, 소비자 패널 결과) — 코드가 아니라서 올리지 않아요
+founder/
+
+# 파이썬이 자동으로 만드는 임시 파일
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.pytest_cache/
+.venv/
+venv/

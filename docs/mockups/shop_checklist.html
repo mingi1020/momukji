@@ -1,0 +1,188 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>모먹지 장보기 시안: 체크리스트 한 화면</title><style>
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+:root{--door:#F2F4F3;--ink:#33433A;--memo:#FFE07A;--memoink:#33433A;--pencil:#646F69;--paper:#FFFFFF;--warn:#B4472F;--line:#DCE2DE}
+.dark{--door:#1D2421;--ink:#E3E9E5;--memo:#E9C75C;--memoink:#2A2E22;--pencil:#A3ADA7;--paper:#252D29;--warn:#F08A6C;--line:#343D38}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Pretendard Variable",Pretendard,"Malgun Gothic",sans-serif;background:#d9dedb;color:#222;padding:28px 20px 60px}
+body.dark{background:#111614}
+.top{max-width:1200px;margin:0 auto 22px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.top h1{font-size:24px;font-weight:800;letter-spacing:-.035em;color:#1d2621}.dark .top h1,.dark .top p{color:#e3e9e5}
+.top p{font-size:14px;color:#4b5650;margin-top:4px;max-width:680px;line-height:1.55}
+.top button{font:inherit;font-weight:700;border:1.5px solid currentColor;background:transparent;border-radius:10px;padding:8px 14px;cursor:pointer;color:inherit}
+.dark .top button{color:#e3e9e5}
+.wrap{display:grid;grid-template-columns:repeat(auto-fit,360px);gap:28px;justify-content:center;max-width:1200px;margin:0 auto}
+figure{width:360px}figcaption{font-size:13.5px;line-height:1.6;color:#3d4842;margin-top:12px;padding:0 4px}.dark figcaption{color:#c9d3cd}
+figcaption b{color:inherit}figcaption .n{display:inline-block;background:#33433A;color:#fff;border-radius:6px;padding:0 7px;margin-right:6px;font-weight:800}
+.phone{width:360px;height:740px;border-radius:34px;background:var(--door);color:var(--ink);position:relative;overflow:hidden;box-shadow:0 0 0 8px #1b1f1d,0 20px 40px rgba(0,0,0,.25)}
+.scr{height:100%;overflow-y:auto;scrollbar-width:none;padding:18px 18px 150px}.scr::-webkit-scrollbar{display:none}
+header{display:grid;grid-template-columns:24px 1fr 24px;align-items:center;margin-bottom:12px}
+header .back{font-size:26px;line-height:1}header h1{font-size:19px;font-weight:800;letter-spacing:-.035em;text-align:center}
+a{color:inherit;text-decoration:none;cursor:pointer}
+.tabs{position:relative;display:flex;font-size:14px;color:var(--pencil);border-bottom:1px solid var(--line)}
+.tabs a{flex:1;text-align:center;padding:9px 0;font-weight:600}.tabs a.on{color:var(--ink);font-weight:800}
+.tabs::after{content:"";position:absolute;bottom:-1px;left:calc(100% * var(--i,0) / 3);width:calc(100% / 3);height:2.5px;border-radius:2px;background:var(--ink);transition:left .38s cubic-bezier(.3,.85,.3,1)}
+.head{margin:14px 2px 6px}.head b{display:block;font-size:30px;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1.15}
+.head span{font-size:14px;color:var(--pencil)}
+.bar{height:6px;border-radius:3px;background:var(--line);margin:10px 2px 4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ink);border-radius:3px;transition:width .3s ease}
+.cat{font-size:13px;font-weight:700;color:var(--pencil);margin:16px 2px 0;padding-bottom:6px;border-bottom:1px solid var(--ink)}
+.row{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line);cursor:pointer;user-select:none}
+.box{flex:none;width:24px;height:24px;border:2px solid var(--ink);border-radius:7px;display:grid;place-items:center;transition:background .15s}
+.box svg{opacity:0;transition:opacity .15s}
+.row.done .box{background:var(--ink)}.row.done .box svg{opacity:1}
+.nm{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px}.nm b{font-size:16px;font-weight:700}.nm small{font-size:13px;color:var(--pencil)}
+.row em{font-style:normal;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row em small{display:block;text-align:right;font-size:11px;font-weight:500;color:var(--pencil)}
+.row.done .nm b,.row.done em{color:var(--pencil);text-decoration:line-through;text-decoration-thickness:1.5px}
+.chev{flex:none;width:26px;height:26px;display:grid;place-items:center;color:var(--pencil);border-radius:6px;margin-right:-4px}
+.chev svg{transition:transform .2s}.open .chev svg{transform:rotate(180deg)}
+.det{display:none;padding:2px 2px 12px 38px;font-size:13px;color:var(--pencil);line-height:1.6;border-bottom:1px solid var(--line)}
+.det.show{display:block}.det b{color:var(--ink);margin-right:6px}
+.links{display:flex;gap:6px;margin-top:6px;align-items:center}.links a{border:1px solid var(--line);border-radius:8px;padding:3px 10px;color:var(--ink);font-weight:600;background:var(--paper)}
+.links .skip{margin-left:auto;border:0;background:transparent;color:var(--pencil);font-weight:500;text-decoration:underline;text-underline-offset:3px;padding:3px 0}
+.add{display:flex;align-items:center;gap:12px;padding:12px 2px;color:var(--pencil);font-size:15px;border-bottom:1px solid var(--line)}
+.add .box{border-style:dashed;border-color:var(--pencil)}
+.have{margin-top:18px;border-top:1px solid var(--line)}
+.have .hd{display:flex;align-items:center;gap:10px;padding:14px 2px;font-size:15px;font-weight:600;cursor:pointer}
+.have .hd span{flex:1}.have .hd svg.fr{color:var(--pencil)}
+.have.open .hd .cv svg{transform:rotate(180deg)}.have .hd .cv svg{transition:transform .2s}
+.have ul{list-style:none;display:none}.have.open ul{display:block}
+.have li{display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid var(--line);font-size:15px;color:var(--pencil)}
+.have li svg{flex:none}.have li b{color:var(--ink);font-weight:600}.have li em{margin-left:auto;font-style:normal;font-size:13px}
+.more{list-style:none;margin-top:18px;border-top:1px solid var(--line)}
+.more li{display:flex;justify-content:space-between;align-items:center;padding:11px 2px;border-bottom:1px solid var(--line);font-size:14.5px}
+.more i{font-style:normal;color:var(--pencil);font-size:18px}
+.note{font-size:12px;color:var(--pencil);margin-top:12px;line-height:1.55}
+.toast{position:absolute;left:14px;right:14px;bottom:86px;background:var(--ink);color:var(--door);border-radius:12px;padding:12px 14px;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;box-shadow:0 10px 18px -10px rgba(0,0,0,.6)}
+.toast a{font-weight:800;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.donecard{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0 4px}
+.donecard b{display:block;font-size:18px;font-weight:800;letter-spacing:-.03em;margin-bottom:4px}
+.donecard p{font-size:13.5px;color:var(--pencil);line-height:1.55}.donecard p strong{color:var(--ink)}
+.memo{display:block;width:100%;height:48px;border:0;border-radius:12px;background:var(--memo);color:var(--memoink);font:inherit;font-size:15px;font-weight:800;margin-top:12px;cursor:pointer}
+nav{position:absolute;left:0;right:0;bottom:0;height:74px;border-top:1px solid var(--line);background:var(--door);display:grid;grid-template-columns:repeat(4,1fr);font-size:14px;color:var(--pencil);text-align:center;padding-top:16px}
+nav a.on{color:var(--ink);font-weight:800;position:relative}
+nav a.on::after{content:"";position:absolute;left:50%;top:26px;width:22px;height:5px;margin-left:-11px;border-radius:3px;background:var(--memo)}
+h3{max-width:1100px;margin:34px auto 0;font-size:17px;font-weight:800;color:#1d2621}.dark h3{color:#e3e9e5}
+table{max-width:1100px;margin:12px auto 0;border-collapse:collapse;font-size:13.5px;color:#2a332e;background:#fff;border-radius:12px;overflow:hidden}
+.dark table{background:#252d29;color:#e3e9e5}
+th,td{text-align:left;padding:9px 14px;border-bottom:1px solid #e3e7e5;vertical-align:top}.dark th,.dark td{border-color:#343d38}
+th{font-weight:800;background:#eef1ef}.dark th{background:#2f3833}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="ck" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="dn" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="fr" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 9.5h14M8.5 5.5v2M8.5 12.5v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+</defs></svg>
+
+<div class="top"><div><h1>장보기 시안: 들어가면 바로 체크리스트</h1>
+<p>장보기 탭을 누르면 이 화면 하나만 나와요. 더 들어가는 화면이 없어요. 줄 아무 데나 누르면 체크되고, 체크하면 바로 냉장고에 들어가요. 가격은 입력하지 않아요.
+<b>첫 번째 휴대폰은 직접 눌러 볼 수 있어요.</b></p></div>
+<button onclick="document.body.classList.toggle('dark')">밝게 / 어둡게</button></div>
+
+<div class="wrap">
+<figure><div class="phone"><div class="scr" id="live">
+<header><a class="back">‹</a><h1>장보기</h1><span></span></header>
+<div class="tabs" style="--i:0"><a class="on">앞으로 7일</a><a>앞으로 14일</a><a>앞으로 31일</a></div>
+<div class="head"><b id="left">25,360원</b><span id="sub">12/10~12/16 식단에 6개 사면 돼요</span></div>
+<div class="bar"><i id="prog" style="width:0%"></i></div>
+<div class="cat">정육·수산</div>
+<div class="row" data-p="8000"><span class="box"><svg width="16" height="16" style="color:var(--door)"><use href="#ck"/></svg></span><span class="nm"><b>돼지고기 앞다리살</b><small>500g</small></span><em>8,000원</em><span class="chev" data-d="d1"><svg width="18" height="18"><use href="#dn"/></svg></span></div>
+<div class="det" id="d1"><div><b>필요</b>450g, 살 양 500g</div><div><b>용도</b>12/15(월) 저녁 제육볶음 · 12/16(화) 점심 돼지고기 무국</div><div class="links"><a>쿠팡</a><a>컬리</a><a>네이버</a><a class="skip">이번엔 안 살래요</a></div></div>
+<div class="row" data-p="7900"><span class="box"><svg width="16" height="16" style="color:var(--door)"><use href="#ck"/></svg></span><span class="nm"><b>고등어</b><small>2손</small></span><em>7,900원</em><span class="chev" data-d="d2"><svg width="18" height="18"><use href="#dn"/></svg></span></div>
+<div class="det" id="d2"><div><b>용도</b>12/13(토) 저녁 고등어조림</div><div class="links"><a>쿠팡</a><a>컬리</a><a>네이버</a><a class="skip">이번엔 안 살래요</a></div></div>
+<div class="cat">채소</div>
+<div class="row" data-p="2980"><span class="box"><svg width="16" height="16" style="color:var(--door)"><use href="#ck"/></svg></span><span class="nm"><b>시금치</b><small>1봉</small></span><em>2,980원</em><span class="chev" data-d="d3"><svg width="18" height="18"><use href="#dn"/></svg></span></div>
+<div class="det" id="d3"><div><b>용도</b>12/11(목) 저녁 시금치나물</div><div class="links"><a>쿠팡</a><a>컬리</a><a>네이버</a><a class="skip">이번엔 안 살래요</a></div></div>
+<div class="row" data-p="1500"><span class="box"><svg width="16" height="16" style="color:var(--door)"><use href="#ck"/></svg></span><span class="nm"><b>콩나물</b><small>1봉</small></span><em>1,500원</em><span class="chev" data-d="d4"><svg width="18" height="18"><use href="#dn"/></svg></span></div>
+<div class="det" id="d4"><div><b>용도</b>12/12(금) 저녁 콩나물국</div><div class="links"><a>쿠팡</a><a>컬리</a><a>네이버</a><a class="skip">이번엔 안 살래요</a></div></div>
+<div class="row" data-p="1980"><span class="box"><svg width="16" height="16" style="color:var(--door)"><use href="#ck"/></svg></span><span class="nm"><b>깻잎</b><small>1묶음</small></span><em>1,980원</em><span class="chev" data-d="d5"><svg width="18" height="18"><use href="#dn"/></svg></span></div>
+<div class="det" id="d5"><div><b>용도</b>12/15(월) 저녁 제육볶음</div><div class="links"><a>쿠팡</a><a>컬리</a><a>네이버</a><a class="skip">이번엔 안 살래요</a></div></div>
+<div class="cat">양념·기타</div>
+<div class="row" data-p="3000"><span class="box"><svg width="16" height="16" style="color:var(--door)"><use href="#ck"/></svg></span><span class="nm"><b>고추장</b><small>500g</small></span><em>3,000원<small>AI 추정</small></em><span class="chev" data-d="d6"><svg width="18" height="18"><use href="#dn"/></svg></span></div>
+<div class="det" id="d6"><div><b>용도</b>12/15(월) 저녁 제육볶음</div><div class="links"><a>쿠팡</a><a>컬리</a><a>네이버</a><a class="skip">이번엔 안 살래요</a></div></div>
+<div class="add"><span class="box"></span>재료 직접 추가</div>
+<div class="have" id="have"><div class="hd"><svg class="fr" width="20" height="20"><use href="#fr"/></svg><span>집에 있어서 안 사도 돼요 9개</span><span class="cv"><svg width="18" height="18"><use href="#dn"/></svg></span></div>
+<ul><li><svg width="18" height="18"><use href="#fr"/></svg><b>계란</b>10개 있음<em>필요 4개</em></li><li><svg width="18" height="18"><use href="#fr"/></svg><b>두부</b>3모 있음<em>필요 2.8모</em></li>
+<li><svg width="18" height="18"><use href="#fr"/></svg><b>대파</b>1단 있음<em>필요 0.5단</em></li><li><svg width="18" height="18"><use href="#fr"/></svg><b>양파</b>6개 있음<em>필요 3개</em></li><li><svg width="18" height="18"><use href="#fr"/></svg><b>쌀</b>1000g 있음<em>필요 900g</em></li></ul></div>
+<ul class="more"><li>자주 사는 품목 · 다시 담기<i>›</i></li><li>쿠팡·컬리·네이버 가격 비교<i>›</i></li></ul>
+<p class="note">아직 조리하지 않은 끼니의 재료예요. 체크한 재료는 바로 냉장고에 들어가고, 예상 가격으로 가계부에 적혀요.</p>
+</div>
+<div class="toast" id="toast" style="display:none"><span id="tmsg"></span><a id="undo">되돌리기</a></div>
+<nav><a>홈</a><a>냉장고</a><a class="on">장보기</a><a>가계부</a></nav></div>
+<figcaption><span class="n">1</span><b>들어가자마자 (눌러 보세요)</b><br>탭 아래 큰 숫자는 <b>아직 안 산 금액</b>이에요. 줄 아무 데나 누르면 체크, 오른쪽 <b>⌄</b>를 누르면 용도·구매 링크·'이번엔 안 살래요'가 펼쳐져요. 냉장고에 있는 재료는 맨 아래 <b>냉장고 아이콘 + ⌄</b>로 접어 뒀어요.</figcaption></figure>
+
+<figure><div class="phone"><div class="scr">
+<header><a class="back">‹</a><h1>장보기</h1><span></span></header>
+<div class="tabs" style="--i:0"><a class="on">앞으로 7일</a><a>앞으로 14일</a><a>앞으로 31일</a></div>
+<div class="head"><b>12,980원</b><span>6개 중 3개 샀어요</span></div>
+<div class="bar"><i style="width:50%"></i></div>
+<div class="cat">정육·수산</div>
+<div class="row"><span class="box"></span><span class="nm"><b>돼지고기 앞다리살</b><small>500g</small></span><em>8,000원</em><span class="chev"><svg width="18" height="18"><use href="#dn"/></svg></span></div>
+<div class="cat">채소</div>
+<div class="row"><span class="box"></span><span class="nm"><b>깻잎</b><small>1묶음</small></span><em>1,980원</em><span class="chev"><svg width="18" height="18"><use href="#dn"/></svg></span></div>
+<div class="cat">양념·기타</div>
+<div class="row"><span class="box"></span><span class="nm"><b>고추장</b><small>500g</small></span><em>3,000원<small>AI 추정</small></em><span class="chev"><svg width="18" height="18"><use href="#dn"/></svg></span></div>
+<div class="add"><span class="box"></span>재료 직접 추가</div>
+<div class="cat">샀어요 3개 · 냉장고에 넣었어요</div>
+<div class="row done"><span class="box"><svg width="16" height="16" style="color:var(--door)"><use href="#ck"/></svg></span><span class="nm"><b>고등어</b><small>2손</small></span><em>7,900원</em><span class="chev"><svg width="18" height="18"><use href="#dn"/></svg></span></div>
+<div class="row done"><span class="box"><svg width="16" height="16" style="color:var(--door)"><use href="#ck"/></svg></span><span class="nm"><b>시금치</b><small>1봉</small></span><em>2,980원</em><span class="chev"><svg width="18" height="18"><use href="#dn"/></svg></span></div>
+<div class="row done"><span class="box"><svg width="16" height="16" style="color:var(--door)"><use href="#ck"/></svg></span><span class="nm"><b>콩나물</b><small>1봉</small></span><em>1,500원</em><span class="chev"><svg width="18" height="18"><use href="#dn"/></svg></span></div>
+<div class="have"><div class="hd"><svg class="fr" width="20" height="20"><use href="#fr"/></svg><span>집에 있어서 안 사도 돼요 9개</span><span class="cv"><svg width="18" height="18"><use href="#dn"/></svg></span></div></div>
+</div>
+<div class="toast"><span>콩나물을 냉장고에 넣었어요</span><a>되돌리기</a></div>
+<nav><a>홈</a><a>냉장고</a><a class="on">장보기</a><a>가계부</a></nav></div>
+<figcaption><span class="n">2</span><b>마트에서 장 보는 중</b><br>체크한 줄은 줄이 그어지고 아래 <b>'샀어요'</b>로 내려가요. 안 산 것만 위에 남아서 다음에 살 걸 찾기 쉬워요. 잘못 눌렀으면 알림의 <b>되돌리기</b>나 체크를 한 번 더 누르면 냉장고에서도 빠져요.</figcaption></figure>
+
+<figure><div class="phone"><div class="scr">
+<header><a class="back">‹</a><h1>장보기</h1><span></span></header>
+<div class="tabs" style="--i:0"><a class="on">앞으로 7일</a><a>앞으로 14일</a><a>앞으로 31일</a></div>
+<div class="donecard"><b>이번 장보기 끝!</b><p>6개를 냉장고에 넣고, 예상 가격 <strong>25,360원</strong>으로 가계부에 적었어요.</p>
+<button class="memo">영수증 찍어서 실제 금액으로 바꾸기</button>
+<p style="margin-top:10px;font-size:12.5px">안 찍어도 괜찮아요. 찍으면 할인된 실제 금액으로 가계부가 고쳐져요.</p></div>
+<div class="add"><span class="box"></span>재료 직접 추가</div>
+<div class="cat">샀어요 6개</div>
+<div class="row done"><span class="box"><svg width="16" height="16" style="color:var(--door)"><use href="#ck"/></svg></span><span class="nm"><b>돼지고기 앞다리살</b><small>500g</small></span><em>8,000원</em><span class="chev"><svg width="18" height="18"><use href="#dn"/></svg></span></div>
+<div class="row done"><span class="box"><svg width="16" height="16" style="color:var(--door)"><use href="#ck"/></svg></span><span class="nm"><b>고등어</b><small>2손</small></span><em>7,900원</em><span class="chev"><svg width="18" height="18"><use href="#dn"/></svg></span></div>
+<div class="row done"><span class="box"><svg width="16" height="16" style="color:var(--door)"><use href="#ck"/></svg></span><span class="nm"><b>시금치</b><small>1봉</small></span><em>2,980원</em><span class="chev"><svg width="18" height="18"><use href="#dn"/></svg></span></div>
+<div class="row done"><span class="box"><svg width="16" height="16" style="color:var(--door)"><use href="#ck"/></svg></span><span class="nm"><b>콩나물</b><small>1봉</small></span><em>1,500원</em><span class="chev"><svg width="18" height="18"><use href="#dn"/></svg></span></div>
+<div class="row done"><span class="box"><svg width="16" height="16" style="color:var(--door)"><use href="#ck"/></svg></span><span class="nm"><b>깻잎</b><small>1묶음</small></span><em>1,980원</em><span class="chev"><svg width="18" height="18"><use href="#dn"/></svg></span></div>
+<div class="row done"><span class="box"><svg width="16" height="16" style="color:var(--door)"><use href="#ck"/></svg></span><span class="nm"><b>고추장</b><small>500g</small></span><em>3,000원</em><span class="chev"><svg width="18" height="18"><use href="#dn"/></svg></span></div>
+</div>
+<nav><a>홈</a><a>냉장고</a><a class="on">장보기</a><a>가계부</a></nav></div>
+<figcaption><span class="n">3</span><b>다 샀을 때: 가격은 여기서만 한 번</b><br>가격 칸은 없어요. 체크하면 예상 가격으로 기록되고, 원하면 <b>영수증 한 장</b>으로 실제 금액으로 바꿔요. 영수증 읽기는 냉장고에 이미 있는 기능을 그대로 써요.</figcaption></figure>
+</div>
+
+<h3>지금 화면에서 어디로 갔나요</h3>
+<table><tr><th>지금</th><th>시안</th></tr>
+<tr><td>하단 '장보기' 탭(보기만) + '구매 체크하고 냉장고에 넣기' 버튼으로 들어가는 두 번째 화면</td><td><b>한 화면으로 합침.</b> 탭을 누르면 바로 체크리스트</td></tr>
+<tr><td>줄마다 가격 입력 칸 + '구매 완료' 버튼 + '빼기' 버튼</td><td><b>체크박스 하나.</b> 체크 = 구매 완료 + 냉장고에 넣기 + 예상가로 가계부. 가격은 다 산 뒤 영수증으로(선택)</td></tr>
+<tr><td>'남은 n개 모두 구매 완료' 버튼</td><td>뺌. 하나씩 체크하는 게 마트 동선에 맞아요 (필요하면 다시 넣을 수 있어요)</td></tr>
+<tr><td>'빼기' (이번엔 안 살래요)</td><td>⌄를 펼친 안쪽의 '이번엔 안 살래요' 글자 링크로</td></tr>
+<tr><td>냉장고에 있어서 안 사도 되는 재료 (› 화살표)</td><td>맨 아래 그대로, <b>냉장고 아이콘 + ⌄</b>로 바꿈. 펼치면 '있는 양 / 필요한 양'</td></tr>
+<tr><td>직접 추가하기 (접힌 칸)</td><td>목록 맨 아래 '재료 직접 추가' 한 줄 (누르면 이름·양 입력 창)</td></tr>
+<tr><td>자주 사는 품목 · 구매 이력, 가격 비교</td><td>맨 아래 화살표 줄 두 개 (냉장고 화면의 '더 보기'와 같은 모양)</td></tr>
+<tr><td>'냉장고 기준으로 다시 맞추기' 버튼</td><td>뺌. 화면을 열 때마다 자동으로 맞춰요 (지금도 열 때 맞추고 있어요)</td></tr>
+<tr><td>주차 버튼, 장보는 순서 안내, 구매 완료/예상/실제 금액 상자 세 개</td><td>뺌. 큰 숫자 하나(남은 금액) + 진행 막대로</td></tr>
+<tr><td>전체 재료표 (냉장고 재료 포함)</td><td>뺌. '사야 할 것 + 집에 있는 것'을 합치면 같은 내용이에요</td></tr>
+</table>
+
+<script>
+(function(){
+  const live=document.getElementById('live'),rows=[...live.querySelectorAll('.row')],total=rows.reduce((s,r)=>s+ +r.dataset.p,0);
+  const toast=document.getElementById('toast'),tmsg=document.getElementById('tmsg');let last=null,timer=null;
+  function upd(){const done=rows.filter(r=>r.classList.contains('done'));const left=total-done.reduce((s,r)=>s+ +r.dataset.p,0);
+    document.getElementById('left').textContent=left.toLocaleString('ko-KR')+'원';
+    document.getElementById('sub').textContent=done.length?`${rows.length}개 중 ${done.length}개 샀어요`:`12/10~12/16 식단에 ${rows.length}개 사면 돼요`;
+    document.getElementById('prog').style.width=(done.length/rows.length*100)+'%';}
+  rows.forEach(r=>r.addEventListener('click',e=>{
+    const c=e.target.closest('.chev');
+    if(c){document.getElementById(c.dataset.d).classList.toggle('show');r.classList.toggle('open');return;}
+    r.classList.toggle('done');last=r;upd();
+    const nm=r.querySelector('b').textContent;tmsg.textContent=r.classList.contains('done')?`${nm}을(를) 냉장고에 넣었어요`:`${nm} 체크를 풀고 냉장고에서 뺐어요`;
+    toast.style.display='flex';clearTimeout(timer);timer=setTimeout(()=>toast.style.display='none',2600);}));
+  document.getElementById('undo').addEventListener('click',()=>{if(last){last.classList.toggle('done');upd();}toast.style.display='none';});
+  const have=document.getElementById('have');have.querySelector('.hd').addEventListener('click',()=>have.classList.toggle('open'));
+  const tabs=live.querySelector('.tabs');[...tabs.children].forEach((a,i)=>a.addEventListener('click',()=>{tabs.style.setProperty('--i',i);[...tabs.children].forEach(x=>x.classList.toggle('on',x===a));}));
+})();
+</script>
+</body></html>

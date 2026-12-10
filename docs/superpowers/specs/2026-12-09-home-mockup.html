@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>모먹지? 새 홈 시안</title>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Jua&display=swap");
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+:root{--bg:#FBF8EF;--card:#fff;--text:#1F2A22;--muted:#5F6E63;--line:#ECE6D6;--accent:#3F7F4C;--soft:#E1F1D4;
+--yellow:#F2B91B;--purple:#A58BDA;--caution-bg:#FEF3C7;--caution:#92400E;--warn-bg:#FDE7E1;--warn:#B33A28;--ink:#2F3B31}
+*{box-sizing:border-box}body{margin:0;background:#EDE9DD;font-family:"Pretendard Variable",sans-serif;color:var(--text)}
+h1.page{font:24px Jua;text-align:center;margin:24px 0 4px}p.note{text-align:center;color:var(--muted);margin:0 0 20px;font-size:14px}
+.stage{display:flex;gap:32px;justify-content:center;align-items:flex-start;flex-wrap:wrap;padding:0 16px 40px}
+.label{font:16px Jua;color:var(--muted);margin:0 0 8px 4px}
+.phone{width:375px;background:var(--bg);border-radius:28px;padding:14px 16px 84px;box-shadow:0 10px 30px rgba(0,0,0,.12);position:relative}
+.desk{width:980px;background:var(--bg);border-radius:18px;padding:18px 28px 28px;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:14px}.logo{font:26px Jua;color:var(--accent);flex:1}.logo b{color:var(--yellow)}
+.ib{width:44px;height:44px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;position:relative}
+.ib svg{width:22px;height:22px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dot{position:absolute;top:6px;right:7px;width:10px;height:10px;border-radius:50%;background:#F0524F;border:2px solid var(--card)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(40,70,45,.06)}
+.hd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}.hd b{font:18px Jua}.sub{color:var(--muted);font-size:13px}
+.meal{display:flex;gap:12px;align-items:center;padding:10px;border-radius:14px;background:var(--bg);margin-top:8px}
+.ph{width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,#F6D7A7,#E9A76B);flex:none}
+.ph.g{background:linear-gradient(135deg,#CFE6B8,#8DBE73)}
+.meal .t{flex:1}.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;margin-right:6px}
+.tag.l{background:#FFF2BF;color:#7A5B00}.tag.d{background:#EEE6FB;color:#5B3FA0}
+.nm{font-weight:700;font-size:16px;margin:3px 0}.won{font-weight:700;color:var(--accent);font-size:14px;white-space:nowrap}
+.cal-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.cal-h b{font:18px Jua}
+.cal-h .ib{width:36px;height:36px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.grid .w{font-size:12px;color:var(--muted);padding:2px 0}.grid .w:first-child{color:#D9534F}
+.d{border-radius:12px;padding:6px 0 4px;min-height:44px;font-size:14px;font-weight:600;position:relative}
+.d.o{color:#C8C2B2}.d.t{background:var(--accent);color:#fff}.d .ds{display:flex;gap:3px;justify-content:center;margin-top:3px}
+.d .ds i{width:6px;height:6px;border-radius:50%}.y{background:var(--yellow)}.p{background:var(--purple)}
+.d.t .ds i{outline:1.5px solid #fff}.d small{display:block;font-size:10px;font-weight:500;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden}
+.legend{display:flex;gap:12px;font-size:12px;color:var(--muted);margin-top:8px}.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+.fridge{display:flex;gap:14px;align-items:center;cursor:pointer}
+.fridge .tx{flex:1}.fridge .tx b{font:19px Jua;display:block;margin-bottom:6px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{border-radius:99px;padding:5px 10px;font-size:13px;font-weight:700;background:var(--soft);color:#2F6B3A}
+.chip.c{background:var(--caution-bg);color:var(--caution)}.chip.x{background:var(--warn-bg);color:var(--warn)}
+.go{font-size:13px;color:var(--accent);font-weight:700;margin-top:8px}
+.ai{display:flex;gap:10px;align-items:center}.ai .tx{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:14px;font-weight:700;font-size:15px;border:0}
+.btn.pri{background:var(--accent);color:#fff}.btn.sec{background:var(--soft);color:#2F6B3A}
+.badge{display:inline-block;background:var(--accent);color:#fff;border-radius:6px;font-size:11px;padding:1px 6px;font-weight:800;margin-right:4px}
+.nav{position:absolute;left:12px;right:12px;bottom:12px;background:var(--card);border-radius:20px;display:flex;justify-content:space-around;padding:10px 0;border:1px solid var(--line)}
+.nav span{font-size:12px;color:var(--muted);font-weight:600}.nav span.on{color:var(--accent)}
+.cols{display:grid;grid-template-columns:1fr 1.15fr;gap:18px}
+.callout{font-size:11px;background:#2F3B31;color:#fff;border-radius:8px;padding:2px 8px;display:inline-block;margin-left:6px;vertical-align:middle;font-weight:600}
+</style></head><body>
+<h1 class="page">모먹지? 새 홈 화면 시안</h1>
+<p class="note">바질 그린 + 크림 · 카드형 · 숫자/메뉴는 예시 · 검은 말풍선은 동작 설명</p>
+<div class="stage">
+<div><div class="label">휴대폰 (375px)</div>
+<div class="phone">
+  <div class="top"><div class="logo">모먹지<b>?</b></div>
+    <div class="ib" title="알림"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/></svg><span class="dot"></span></div>
+    <div class="ib" title="설정"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3 15H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 9.7 4.6V4a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7H21a2 2 0 1 1 0 4h-.1z"/></svg></div>
+  </div>
+  <!--TODAY-->
+  <div class="card"><div class="hd"><b>오늘의 식단</b><span class="sub">12월 14일 (월) · 2명</span></div>
+    <div class="meal"><div class="ph"></div><div class="t"><span class="tag l">점심</span><div class="nm">두부조림</div><div class="sub">반찬 시금치나물 · 계란말이</div></div><div class="won">약 6,200원</div></div>
+    <div class="meal"><div class="ph g"></div><div class="t"><span class="tag d">저녁</span><div class="nm">참치김치볶음밥</div><div class="sub">반찬 오이무침</div></div><div class="won">약 4,800원</div></div>
+    <div class="sub" style="margin-top:8px">메뉴를 누르면 레시피가 열려요<span class="callout">식단이 없으면 '오늘 식단 만들기' 버튼</span></div>
+  </div>
+  <!--CAL-->
+  <div class="card"><div class="cal-h"><div class="ib"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></div><b>2026년 12월</b><div class="ib"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></div></div>
+    <div class="grid" id="calm"></div>
+    <div class="legend"><span><i class="y"></i>점심</span><span><i class="p"></i>저녁</span><span>날짜를 누르면 그날 식단</span></div>
+  </div>
+  <!--FRIDGE-->
+  <div class="card fridge"><div id="fr1"></div>
+    <div class="tx"><b>우리집 냉장고</b><div class="chips"><span class="chip">보관 중 14개</span><span class="chip c">임박 3개</span><span class="chip x">기한 지남 1개</span></div>
+    <div class="go">냉장고 열기 ›</div></div></div>
+  <!--AI-->
+  <div class="card"><div class="hd"><b>이번 건 어때요?</b></div>
+    <div class="ai"><div class="tx sub"><span class="badge">AI</span>냉장고 재료와 내 취향으로 오늘 메뉴를 골라 드려요. 누를 때만 AI 를 써요.</div></div>
+    <div style="margin-top:10px;display:flex;gap:8px"><span class="btn pri" style="flex:1">AI 추천 받기</span></div>
+  </div>
+  <div class="nav"><span class="on">홈</span><span>식단생성</span><span>마이페이지</span></div>
+</div></div>
+
+<div><div class="label">컴퓨터 (넓은 화면, 2열)</div>
+<div class="desk">
+  <div class="top"><div class="logo">모먹지<b>?</b></div><span class="sub" style="margin-right:8px">12월 14일 월요일</span>
+    <div class="ib"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/></svg><span class="dot"></span></div>
+    <div class="ib"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/></svg></div></div>
+  <div class="cols">
+    <div>
+      <div class="card"><div class="hd"><b>오늘의 식단</b><span class="sub">2명</span></div>
+        <div class="meal"><div class="ph"></div><div class="t"><span class="tag l">점심</span><div class="nm">두부조림</div><div class="sub">반찬 시금치나물 · 계란말이</div></div><div class="won">약 6,200원</div></div>
+        <div class="meal"><div class="ph g"></div><div class="t"><span class="tag d">저녁</span><div class="nm">참치김치볶음밥</div><div class="sub">반찬 오이무침</div></div><div class="won">약 4,800원</div></div></div>
+      <div class="card fridge"><div id="fr2"></div>
+        <div class="tx"><b>우리집 냉장고</b><div class="chips"><span class="chip">보관 중 14개</span><span class="chip c">임박 3개</span><span class="chip x">기한 지남 1개</span></div>
+        <div class="sub" style="margin-top:8px">임박: 두부(D-1) · 애호박(D-2) · 시금치(D-3)</div><div class="go">냉장고 열기 ›</div></div></div>
+      <div class="card"><div class="hd"><b>이번 건 어때요?</b><span class="callout">버튼을 누른 뒤</span></div>
+        <div class="meal"><div class="ph g"></div><div class="t"><div class="nm">애호박 두부 된장찌개</div><div class="sub">임박한 두부·애호박을 한 번에 써요 · 더 살 것 없음</div></div><span class="btn sec">오늘 저녁으로</span></div>
+        <div class="meal"><div class="ph"></div><div class="t"><div class="nm">시금치 계란 덮밥</div><div class="sub">좋아요한 덮밥류 · 대파 1단 더 사면 돼요 (약 2,500원)</div></div><span class="btn sec">오늘 저녁으로</span></div>
+      </div>
+    </div>
+    <div class="card"><div class="cal-h"><div class="ib"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></div><b>2026년 12월</b><div class="ib"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></div></div>
+      <div class="grid" id="cald"></div>
+      <div class="legend"><span><i class="y"></i>점심</span><span><i class="p"></i>저녁</span><span>날짜 아래 글자 = 대표 메뉴</span><span class="callout">식단 없는 날 → '이 날부터 식단 만들기'</span></div>
+    </div>
+  </div>
+</div></div>
+</div>
+<script>
+const fridge=`<svg width="78" height="104" viewBox="0 0 78 104" fill="none" stroke="#2F3B31" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<rect x="6" y="4" width="66" height="94" rx="14" fill="#FFFFFF"/><path d="M6 40h66" /><path d="M17 16v12M17 52v18" stroke="#3F7F4C" stroke-width="4"/>
+<ellipse cx="34" cy="62" rx="3.5" ry="4.2" fill="#2F3B31" stroke="none"/><ellipse cx="52" cy="62" rx="3.5" ry="4.2" fill="#2F3B31" stroke="none"/>
+<ellipse cx="28" cy="71" rx="4.5" ry="2.8" fill="#F7B6B6" stroke="none" opacity=".8"/><ellipse cx="58" cy="71" rx="4.5" ry="2.8" fill="#F7B6B6" stroke="none" opacity=".8"/>
+<path d="M39 70q4 4 8 0" stroke-width="2.5"/><circle cx="58" cy="20" r="6" fill="#FEF3C7" stroke="#92400E" stroke-width="2"/><path d="M58 17v3.5M58 23v.1" stroke="#92400E" stroke-width="2"/>
+<path d="M18 98v4M60 98v4"/></svg>`;
+document.getElementById('fr1').innerHTML=fridge;document.getElementById('fr2').innerHTML=fridge;
+const meals={1:"ly",2:"d",3:"ld",4:"d",5:"d",7:"d",8:"ld",9:"d",10:"d",11:"d",12:"ld",13:"ld",14:"ld",15:"d",16:"d",17:"d",18:"d",19:"ld",20:"ld"};
+const names={1:"카레",8:"제육",12:"순두부",13:"덮밥",14:"두부조림",15:"계란국",16:"제육",19:"찌개",20:"전"};
+function cal(id,wide){const g=document.getElementById(id);let h="";"일월화수목금토".split("").forEach(w=>h+=`<div class="w">${w}</div>`);
+for(let i=0;i<35;i++){const day=i-1;let cls="d",txt;if(day<1){cls+=" o";txt=30+day}else if(day>31){cls+=" o";txt=day-31}else txt=day;
+if(day===14)cls+=" t";const m=(day>=1&&day<=31&&meals[day])||"";let dots="";if(m.includes("l"))dots+='<i class="y"></i>';if(m.includes("d"))dots+='<i class="p"></i>';
+const nm=wide&&names[day]?`<small>${names[day]}</small>`:"";h+=`<div class="${cls}">${txt}<div class="ds">${dots}</div>${nm}</div>`}g.innerHTML=h}
+cal("calm",false);cal("cald",true);
+</script></body></html>

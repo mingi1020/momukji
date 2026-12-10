@@ -1,0 +1,113 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>모먹지 냉장고 시안: 심플하게</title><style>
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+:root{--door:#F2F4F3;--ink:#33433A;--memo:#FFE07A;--memoink:#33433A;--pencil:#646F69;--paper:#FFFFFF;--warn:#B4472F;--line:#DCE2DE;--iconbg:transparent}
+.dark{--door:#1D2421;--ink:#E3E9E5;--memo:#E9C75C;--memoink:#2A2E22;--pencil:#A3ADA7;--paper:#252D29;--warn:#F08A6C;--line:#343D38;--iconbg:#E3E9E5}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Pretendard Variable",Pretendard,"Malgun Gothic",sans-serif;background:#d9dedb;color:#222;padding:28px 20px 60px}
+body.dark{background:#111614}
+.top{max-width:1200px;margin:0 auto 22px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.top h1{font-size:24px;font-weight:800;letter-spacing:-.035em;color:#1d2621}.dark .top h1,.dark .top p{color:#e3e9e5}
+.top p{font-size:14px;color:#4b5650;margin-top:4px;max-width:640px;line-height:1.55}
+.top button{font:inherit;font-weight:700;border:1.5px solid currentColor;background:transparent;border-radius:10px;padding:8px 14px;cursor:pointer;color:inherit}
+.dark .top button{color:#e3e9e5}
+.wrap{display:grid;grid-template-columns:repeat(auto-fit,360px);gap:28px 28px;justify-content:center;max-width:1560px;margin:0 auto}
+figure{width:360px}figcaption{font-size:13.5px;line-height:1.6;color:#3d4842;margin-top:12px;padding:0 4px}.dark figcaption{color:#c9d3cd}
+figcaption b{color:inherit}
+.phone{width:360px;height:740px;border-radius:34px;background:var(--door);color:var(--ink);position:relative;overflow:hidden;
+ box-shadow:0 0 0 8px #1b1f1d,0 20px 40px rgba(0,0,0,.25)}
+.scr{height:100%;overflow-y:auto;scrollbar-width:none;padding:18px 18px 150px;position:relative}.scr::-webkit-scrollbar{display:none}
+.cta,.sheet,.dim{position:absolute}
+header{display:grid;grid-template-columns:24px 1fr auto;align-items:center;margin-bottom:14px}
+header .back{font-size:26px;line-height:1}header h1{font-size:19px;font-weight:800;letter-spacing:-.035em;text-align:center}
+a{color:inherit;text-decoration:none;cursor:pointer}
+.lnk{font-size:13.5px;color:var(--pencil);text-decoration:underline;text-underline-offset:3px}
+.more{list-style:none;margin-top:14px;border-top:1px solid var(--line)}
+.more li{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.more small{color:var(--pencil);font-size:13px;margin-left:4px}.more i{font-style:normal;color:var(--pencil);font-size:18px}
+h2{font-size:17px;font-weight:800;letter-spacing:-.035em;margin:6px 0 6px}h2 small{font-size:13px;font-weight:600;color:var(--pencil);margin-left:4px}
+section{margin-bottom:18px}
+.first{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 14px 4px}
+.first h2{margin-top:2px}
+.rows{list-style:none}
+.rows li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--line)}
+.first .rows li:last-child{border-bottom:0}
+.rows b{font-size:16px;font-weight:700}.rows small{font-size:13px;color:var(--pencil)}
+.rows em{font-style:normal;font-size:14px;color:var(--pencil);font-variant-numeric:tabular-nums}
+.rows em.warn{color:var(--warn);font-weight:700}.rows em.soon{color:var(--ink);font-weight:700}
+.up{font-size:12px;color:var(--pencil);margin-left:4px}
+.sub{font-size:12.5px;color:var(--pencil);margin:8px 0 0}
+.empty{padding:70px 6px 0;text-align:left}.empty h2{font-size:22px;margin-bottom:10px}.empty p{font-size:14.5px;line-height:1.6;color:var(--pencil)}
+.empty .tip{margin-top:14px;padding-left:10px;border-left:3px solid var(--memo);color:var(--ink)}
+.frrow{list-style:none;display:grid;grid-template-columns:repeat(6,1fr);text-align:center;margin:4px 0 10px}
+.frrow li{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px}
+.frrow svg{background:var(--iconbg);border-radius:50%}
+.frrow span{font-size:12px;color:var(--pencil);white-space:nowrap}.frrow b{font-size:14px;font-weight:800}
+.frrow li.zero{opacity:.38}.frrow i{position:absolute;top:0;right:6px;width:7px;height:7px;border-radius:50%;background:var(--warn)}
+.tabs{display:flex;gap:14px;font-size:14px;color:var(--pencil);border-bottom:1px solid var(--line);margin-bottom:2px;overflow:hidden;white-space:nowrap}
+.tabs a{padding:8px 0}.tabs a.on{color:var(--ink);font-weight:800;box-shadow:inset 0 -2.5px 0 var(--ink)}
+
+.cta{position:absolute;left:0;right:0;bottom:74px;padding:10px 18px;background:linear-gradient(transparent,var(--door) 30%)}
+button{font:inherit;cursor:pointer}
+.memo{width:100%;height:52px;border:0;border-radius:12px;background:var(--memo);color:var(--memoink);font-size:16px;font-weight:800;
+ box-shadow:0 10px 14px -12px rgba(60,50,10,.6)}
+nav{position:absolute;left:0;right:0;bottom:0;height:74px;border-top:1px solid var(--line);background:var(--door);display:grid;grid-template-columns:repeat(5,1fr);
+ font-size:12px;color:var(--pencil);text-align:center;padding-top:16px}
+nav a:first-child{color:var(--ink);font-weight:800;position:relative}
+nav a:first-child::after{content:"";position:absolute;left:50%;top:24px;width:22px;height:5px;margin-left:-11px;border-radius:3px;background:var(--memo)}
+.rows li.open{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0}
+.det{flex-basis:100%;margin-top:10px}
+.meta{font-size:13px;color:var(--pencil);margin-bottom:10px}
+.plan{display:flex;flex-direction:column;gap:3px;font-size:13px;border-left:3px solid var(--line);padding-left:10px;margin-bottom:12px}
+.plan b{font-size:13.5px}.plan small{color:var(--pencil)}
+.btns{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.btns button{height:40px;border:1px solid var(--line);background:var(--door);color:var(--ink);border-radius:10px;font-size:14px;font-weight:700}
+.seg{display:flex;align-items:center;gap:0;font-size:13px}.seg span{color:var(--pencil);margin-right:8px}
+.seg a{padding:6px 10px;border:1px solid var(--line);margin-left:-1px}.seg a:nth-child(2){border-radius:8px 0 0 8px}.seg a:last-child{border-radius:0 8px 8px 0}
+.seg a.on{background:var(--ink);color:var(--door);border-color:var(--ink);font-weight:700}
+.dim{position:absolute;inset:0;background:rgba(20,26,23,.42)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--paper);border-radius:18px 18px 0 0;padding:10px 18px 26px}
+.grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
+.opt{display:block;width:100%;text-align:left;background:transparent;color:var(--ink);border:0;border-bottom:1px solid var(--line);padding:15px 2px}
+.opt:last-child{border-bottom:0}.opt b{display:block;font-size:16px;font-weight:800}.opt small{font-size:13px;color:var(--pencil)}
+table{max-width:1100px;margin:34px auto 0;border-collapse:collapse;font-size:13.5px;color:#2a332e;background:#fff;border-radius:12px;overflow:hidden}
+.dark table{background:#252d29;color:#e3e9e5}
+th,td{text-align:left;padding:9px 14px;border-bottom:1px solid #e3e7e5;vertical-align:top}.dark th,.dark td{border-color:#343d38}
+th{font-weight:800;background:#eef1ef}.dark th{background:#2f3833}
+</style></head><body>
+<div class="top"><div><h1>냉장고 화면 시안: 한 화면에 주인공 하나</h1>
+<p>지울 기능은 없어요. 덜 쓰는 것을 접거나 한 번 더 눌러야 나오게 옮겼어요. 아래 표에 어디로 갔는지 적어 뒀어요. 휴대폰 화면 안에서 위아래로 스크롤할 수 있어요.</p></div>
+<button onclick="document.body.classList.toggle('dark')">밝게 / 어둡게</button></div>
+<div class="wrap"><figure><div class="phone"><div class="scr"><header><span class="back">‹</span><h1>냉장고</h1><a class="lnk">냉장고 털기</a></header><section class="first"><h2>먼저 먹을 것</h2>
+<ul class="rows">
+<li><div><b>우유</b> <small>1팩, 냉장</small></div><em class="warn">기한 지남</em></li>
+<li><div><b>두부</b> <small>1모, 냉장</small></div><em class="warn">오늘까지</em></li>
+<li><div><b>시금치</b> <small>1단, 냉장</small></div><em class="soon">2일 남음</em></li>
+</ul></section><section><h2>보관 중 <small>7개</small></h2><ul class="frrow"><li class="zero"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"><path d="M12 32c0-11 10-18 22-18s19 7 19 17-8 19-21 19S12 43 12 32z" fill="#F2A39B" stroke="#3B4D3D" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 31c3-7 12-9 18-5" fill="none" stroke="#FFF6EE" stroke-width="3.2" stroke-linecap="round"/><circle cx="40" cy="33" r="5" fill="#FFF6EE" stroke="#3B4D3D" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>육류</span><b>0</b></li><li class="zero"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"><path d="M8 32c8-11 23-14 35-6l11-8v28l-11-8C31 46 16 43 8 32z" fill="#9CCAE8" stroke="#3B4D3D" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19" cy="30" r="2.4" fill="#3B4D3D"/><path d="M27 25c3 4 3 10 0 14" fill="none" stroke="#3B4D3D" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>수산</span><b>0</b></li><li class=""><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"><path d="M20 24l25-3-19 33c-2 2-5 1-6-2z" fill="#F5A54A" stroke="#3B4D3D" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M45 21c3-6 9-8 12-7-1 5-5 9-12 7zM44 20c-1-7 1-12 5-14 2 5 0 10-5 14z" fill="#8DBF6A" stroke="#3B4D3D" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 33l6 2M24 41l5 2" fill="none" stroke="#3B4D3D" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>채소</span><b>2</b><i></i></li><li class=""><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"><path d="M30 9c9 0 16 13 16 24s-7 19-16 19-16-8-16-19S21 9 30 9z" fill="#FFF3D3" stroke="#3B4D3D" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="38" y="36" width="18" height="16" rx="3" fill="#FFFDF6" stroke="#3B4D3D" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 22c1-3 3-5 5-6" fill="none" stroke="#3B4D3D" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>계란·두부</span><b>2</b><i></i></li><li class="zero"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"><path d="M14 31c2-9 9-14 18-14s16 5 18 14" fill="#FFFDF5" stroke="#3B4D3D" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 31h46c0 12-10 20-23 20S9 43 9 31z" fill="#F0D19B" stroke="#3B4D3D" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 24h1M32 22h1M39 25h1" fill="none" stroke="#3B4D3D" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>곡물·면</span><b>0</b></li><li class=""><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"><rect x="17" y="16" width="30" height="36" rx="6" fill="#CFC6E8" stroke="#3B4D3D" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 27h30M17 41h30" fill="none" stroke="#3B4D3D" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 12h16" fill="none" stroke="#3B4D3D" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>가공</span><b>3</b><i></i></li></ul><div class="tabs"><a class="on">전체 7</a><a>냉장 4</a><a>냉동 1</a><a>실온 1</a><a>미지정 1</a></div><p class="sub">먼저 먹을 것 3개를 빼고, 기한이 가까운 순서예요.</p><ul class="rows">
+<li><div><b>계란</b> <small>10개</small></div><em>11일 남음</em></li>
+<li><div><b>감자</b> <small>3개</small></div><em>7일 남음</em></li>
+<li><div><b>만두</b> <small>1봉, 냉동</small></div><em>30일 남음</em></li>
+<li><div><b>간장</b> <small>1병</small></div><em>기한 없음</em></li>
+</ul><ul class="more"><li><a>다 쓴 재료 <small>3개</small></a><i>›</i></li><li><a>재료별 보유량</a><i>›</i></li><li><a>이름만 빠르게 고르기</a><i>›</i></li></ul></section></div><div class="cta"><button class="memo">+ 재료 넣기</button></div><nav><a>냉장고</a><a>식단</a><a>홈</a><a>장보기</a><a>가계부</a></nav></div><figcaption><b>① 처음 화면.</b> 위에는 ‘먼저 먹을 것’만 크게, 아래는 나머지 재료를 기한 순 줄 목록으로. 노란색은 <b>재료 넣기</b> 버튼 한 곳에만.</figcaption></figure><figure><div class="phone"><div class="scr"><header><span class="back">‹</span><h1>냉장고</h1><a class="lnk">냉장고 털기</a></header><section><h2>보관 중 <small>7개</small></h2><div class="tabs"><a class="on">전체 7</a><a>냉장 4</a><a>냉동 1</a><a>실온 1</a><a>미지정 1</a></div><ul class="rows">
+<li class="open"><div><b>계란</b> <small>10개</small></div><em>11일 남음 <span class="up">⌃</span></em>
+ <div class="det">
+  <p class="meta">12월 9일에 샀어요. 유통기한은 12월 21일이에요.</p>
+  <div class="plan"><b>식단에서 쓸 예정 3번</b>
+   <span>12/10(목) 점심 비빔밥 2개</span><span>12/12(토) 아침 소고기덮밥 2개</span><span>12/12(토) 점심 오므라이스 6개</span>
+   <small>필요 10개, 있는 양 10개</small></div>
+  <div class="btns"><button>−1개</button><button>+1개</button><button>다 씀</button><button>수정</button></div>
+  <div class="seg"><span>보관 위치</span><a class="on">냉장</a><a>냉동</a><a>실온</a><a>미지정</a></div>
+ </div></li>
+<li><div><b>감자</b> <small>3개</small></div><em>7일 남음</em></li>
+<li><div><b>만두</b> <small>1봉, 냉동</small></div><em>30일 남음</em></li>
+</ul></section></div><div class="cta"><button class="memo">+ 재료 넣기</button></div><nav><a>냉장고</a><a>식단</a><a>홈</a><a>장보기</a><a>가계부</a></nav></div><figcaption><b>② 재료 줄을 눌렀을 때.</b> 그 줄만 펼쳐져 기한·식단 사용 예정·−1/+1/다 씀/수정·보관 위치가 나와요. 다시 누르면 접혀요.</figcaption></figure><figure><div class="phone"><div class="scr"><header><span class="back">‹</span><h1>냉장고</h1><a class="lnk">냉장고 털기</a></header><section class="first"><h2>먼저 먹을 것</h2>
+<ul class="rows">
+<li><div><b>우유</b> <small>1팩, 냉장</small></div><em class="warn">기한 지남</em></li>
+<li><div><b>두부</b> <small>1모, 냉장</small></div><em class="warn">오늘까지</em></li>
+<li><div><b>시금치</b> <small>1단, 냉장</small></div><em class="soon">2일 남음</em></li>
+</ul></section><section><h2>보관 중 <small>7개</small></h2><ul class="frrow"><li class="zero"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"><path d="M12 32c0-11 10-18 22-18s19 7 19 17-8 19-21 19S12 43 12 32z" fill="#F2A39B" stroke="#3B4D3D" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 31c3-7 12-9 18-5" fill="none" stroke="#FFF6EE" stroke-width="3.2" stroke-linecap="round"/><circle cx="40" cy="33" r="5" fill="#FFF6EE" stroke="#3B4D3D" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>육류</span><b>0</b></li><li class="zero"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"><path d="M8 32c8-11 23-14 35-6l11-8v28l-11-8C31 46 16 43 8 32z" fill="#9CCAE8" stroke="#3B4D3D" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19" cy="30" r="2.4" fill="#3B4D3D"/><path d="M27 25c3 4 3 10 0 14" fill="none" stroke="#3B4D3D" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>수산</span><b>0</b></li><li class=""><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"><path d="M20 24l25-3-19 33c-2 2-5 1-6-2z" fill="#F5A54A" stroke="#3B4D3D" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M45 21c3-6 9-8 12-7-1 5-5 9-12 7zM44 20c-1-7 1-12 5-14 2 5 0 10-5 14z" fill="#8DBF6A" stroke="#3B4D3D" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 33l6 2M24 41l5 2" fill="none" stroke="#3B4D3D" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>채소</span><b>2</b><i></i></li><li class=""><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"><path d="M30 9c9 0 16 13 16 24s-7 19-16 19-16-8-16-19S21 9 30 9z" fill="#FFF3D3" stroke="#3B4D3D" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="38" y="36" width="18" height="16" rx="3" fill="#FFFDF6" stroke="#3B4D3D" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 22c1-3 3-5 5-6" fill="none" stroke="#3B4D3D" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>계란·두부</span><b>2</b><i></i></li><li class="zero"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"><path d="M14 31c2-9 9-14 18-14s16 5 18 14" fill="#FFFDF5" stroke="#3B4D3D" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 31h46c0 12-10 20-23 20S9 43 9 31z" fill="#F0D19B" stroke="#3B4D3D" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 24h1M32 22h1M39 25h1" fill="none" stroke="#3B4D3D" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>곡물·면</span><b>0</b></li><li class=""><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"><rect x="17" y="16" width="30" height="36" rx="6" fill="#CFC6E8" stroke="#3B4D3D" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 27h30M17 41h30" fill="none" stroke="#3B4D3D" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 12h16" fill="none" stroke="#3B4D3D" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>가공</span><b>3</b><i></i></li></ul></section></div><div class="dim"></div><div class="sheet"><div class="grab"></div><h2>재료 넣기</h2>
+<button class="opt"><b>직접 입력</b><small>이름, 양, 유통기한을 적어요</small></button>
+<button class="opt"><b>영수증 사진</b><small>사진 한 장으로 여러 개를 한 번에</small></button>
+<button class="opt"><b>주문 내역 붙여 넣기</b><small>쇼핑몰 주문 내역을 복사해서 붙여요</small></button>
+</div></div><figcaption><b>③ 재료 넣기를 눌렀을 때.</b> 지금 따로 있는 접힌 칸 3개를 버튼 하나로 모아 고르게 해요.</figcaption></figure><figure><div class="phone"><div class="scr"><header><span class="back">‹</span><h1>냉장고</h1><a class="lnk">냉장고 털기</a></header><div class="empty"><h2>냉장고가 비어 있어요</h2><p>재료를 넣으면 유통기한이 가까운 것부터 알려 드리고, 냉장고 재료로 만들 메뉴도 추천해 드려요.</p><p class="tip">영수증 사진 한 장이면 여러 개를 한 번에 넣을 수 있어요.</p></div></div><div class="cta"><button class="memo">+ 재료 넣기</button></div><nav><a>냉장고</a><a>식단</a><a>홈</a><a>장보기</a><a>가계부</a></nav></div><figcaption><b>④ 냉장고가 비었을 때.</b> 할 일 하나(재료 넣기)와 짧은 안내만.</figcaption></figure></div>
+<table><tr><th>지금 있는 것</th><th>시안에서는</th></tr><tr><td>숫자 상자 4개 (보관 중·임박·오늘까지·기한 지남)</td><td>‘먼저 먹을 것’ 목록과 ‘보관 중 6개’ 글자로 대신 (숫자는 목록에서 바로 보여요)</td></tr><tr><td>종류 타일 6개 (색 칸)</td><td>그림 한 줄로 작게 (누르면 그 종류만 보기, 지금과 같아요)</td></tr><tr><td>접힌 칸: 재료 추가 / 영수증 사진 / 붙여 넣기</td><td>아래 ‘재료 넣기’ 버튼 하나 → 고르기 (③)</td></tr><tr><td>재료 카드마다 버튼 4개 + 보관 위치 탭</td><td>줄을 누르면 펼쳐짐 (②)</td></tr><tr><td>재료별 보유량 칩, 다 쓴 재료, 이름만 빠르게 고르기</td><td>목록 아래 글자 링크로 (누르면 지금 화면 그대로)</td></tr><tr><td>임박은 3일 이내… 설정 안내 글</td><td>마이페이지 설명으로 옮김</td></tr><tr><td>냉장고가 비었을 때 펼쳐지던 재료 추가 칸</td><td>안내 글 + 재료 넣기 버튼 (④)</td></tr><tr><td>냉장고 털기 (지금은 홈에만)</td><td>냉장고 화면 오른쪽 위 글자 링크로도</td></tr></table></body></html>

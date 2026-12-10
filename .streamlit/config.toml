@@ -1,0 +1,11 @@
+# 컴퓨터가 다크 모드여도 앱은 항상 '라이트 모드'로 시작하게 고정합니다.
+# (다크 모드는 홈 오른쪽 위 토글 또는 마이페이지에서 전환)
+[theme]
+base = "light"
+primaryColor = "#4A9459"
+backgroundColor = "#F6FAF2"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#1F2A22"
+
+[browser]
+gatherUsageStats = false
