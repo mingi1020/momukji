@@ -1090,9 +1090,13 @@ SIMPLE_V2_CSS = """
   width: calc(100% - 120px) !important; height: 50px; }
 [class*="st-key-slck_"] [data-testid="stCheckbox"], [class*="st-key-slck_"] [data-testid="stCheckbox"] label {
   width: 100% !important; height: 50px !important; margin: 0 !important; display: flex !important; align-items: center !important; cursor: pointer; }
-[class*="st-key-slck_"] [data-testid="stCheckbox"] label > div:not([data-testid]) { width: 22px !important; height: 22px !important; border-radius: 7px !important;
+/* 체크 상자: 새 Streamlit 은 label 첫 칸이 span, 예전 버전은 div. 첫 칸만 꾸미고 글자 칸(stWidgetLabel 감싼 div)은 숨겨요 (2026-12-11 겹침 수정) */
+[class*="st-key-slck_"] [data-testid="stCheckbox"] label > span:first-child,
+[class*="st-key-slck_"] [data-testid="stCheckbox"] label > div:first-child { width: 22px !important; height: 22px !important; border-radius: 7px !important;
   border: 2px solid var(--text) !important; margin: 0 0 0 2px !important; background-color: transparent !important; }
-[class*="st-key-slck_"] [data-testid="stCheckbox"] label:has(input:checked) > div:not([data-testid]) { background-color: var(--text) !important; }
+[class*="st-key-slck_"] [data-testid="stCheckbox"] label:has(input:checked) > span:first-child,
+[class*="st-key-slck_"] [data-testid="stCheckbox"] label:has(input:checked) > div:first-child { background-color: var(--text) !important; }
+[class*="st-key-slck_"] [data-testid="stCheckbox"] label > div:has([data-testid="stWidgetLabel"]) { display: none !important; }
 [class*="st-key-slck_"] [data-testid="stMarkdownContainer"] { margin-bottom: 0 !important; }
 .mm-ckline > summary, .mm-ckline > .sum { display: flex; align-items: center !important; gap: 10px; min-height: 50px; padding: 8px 2px 8px 38px !important; }
 .mm-ckline .l { flex: 1; }
