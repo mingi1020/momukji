@@ -55,6 +55,8 @@ def load(ini_path=None) -> Config:
     base = ini.parent if ini.exists() else ROOT
 
     backend = (os.environ.get("MOGMUKJI_BACKEND") or cp["database"]["backend"]).strip().lower()
+    if backend == "access" and os.name != "nt" and not os.environ.get("MOGMUKJI_BACKEND"):
+        backend = "sqlite"      # Access 는 Windows 에서만 돼요. 리눅스 서버(배포)에서는 자동으로 SQLite 를 써요.
     if backend not in ("access", "sqlite"):
         raise ValueError(f"mogmukji.ini 의 backend 는 access 또는 sqlite 여야 해요. (지금 값: {backend})")
     accdb = _path(cp["database"]["path"], base)
