@@ -560,6 +560,9 @@ a.mm-coupang .mm-ico { color: var(--text); }
 .st-key-sheethead, .st-key-fr_sheethead { align-items: center !important; justify-content: space-between !important; flex-wrap: nowrap !important; gap: 8px !important; flex: none; padding-bottom: 4px; }
 .st-key-sheethead > div, .st-key-fr_sheethead > div { width: auto !important; }
 .st-key-sheetbody, .st-key-fr_sheetbody { overflow-y: auto; flex: 1 1 auto; min-height: 0; padding-bottom: 34px; }
+/* 새 Streamlit 은 내용 칸을 한 겹 더 감싸요. 그 겹도 줄어들어야 창 안에서 스크롤되고 맨 아래 버튼이 잘리지 않아요 */
+.st-key-daysheet div:has(.st-key-sheetbody), .st-key-fr_sheet div:has(.st-key-fr_sheetbody) { min-height: 0; flex: 1 1 auto; display: flex; flex-direction: column; }
+.st-key-daysheet, .st-key-fr_sheet { max-height: 88dvh; }
 .mm-sheet-date { font-family: "Jua", "Malgun Gothic", sans-serif; font-size: 28px; color: var(--text); }
 .mm-sheet-sub { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
 .mm-mealcard { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 16px; margin: 10px 0; }

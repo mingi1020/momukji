@@ -1838,18 +1838,52 @@ def t_ai_month():
         _ai_set(_week_fake(bad_heads=(old_head,), calls=calls))
         r = ai_plan.make_plan(req, seed=1, use_cache=False)
         eq(r.source, "ai")
-        firsts = [c[0]["content"] for c in calls if len(c) == 1]
+        firsts = sorted((c[0]["content"] for c in calls if len(c) == 1),       # 여러 주를 동시에 요청해서 순서는 주차로 맞춰요
+                        key=lambda t: int((re.search(r"(\d+)주차를 짜", t) or [0, 0])[1]))
         eq(len(firsts), 2, "2주라서 주마다 한 번씩 새로 요청해요")
         check("1주차" in firsts[0] and "2주차" in firsts[1])
         check(old_head in firsts[0] and "최근 15일" in firsts[0], "지난 기록의 대표 메뉴를 알려 줘요")
         check("냉장고에 있는 재료" in firsts[0] and "두부" in firsts[0] and "냉장고" not in firsts[1],
               "냉장고 재고는 1주차에 먼저 쓰도록 알려 줘요")
-        check(f"테스트 {(start + dt.timedelta(days=5)).isoformat()} dinner" in firsts[1], "2주차 요청에 1주차 식단을 알려 줘요")
+        check("동시에" in firsts[1] and "후보메뉴2" in firsts[1],
+              "(2026-12-11 바꿈) 여러 주는 동시에 요청하고, 앞 주 식단 대신 전체 전략의 그 주 대표 메뉴 후보를 알려 줘요")
         retry = [c[-1]["content"] for c in calls if len(c) > 1]
         check(retry and "15일 안에는" in retry[0] and old_head in retry[0], "지난 기록과 겹치면 그 끼니만 다시 요청해요")
         heads = sorted((d.date.isoformat(), d.meal) for p in r.plans for d in p.all_plans)
         eq(heads, sorted((d.isoformat(), m) for d, m in slots), "고른 요일·끼니만 식단이 들어가요")
         eq(r.notice, "", str(r.errors))
+
+        # 동시에 짠 2주차가 1주차 대표 메뉴를 또 쓰면: 다 받은 뒤 차례로 다시 검사해서 그 끼니만 다시 요청해요
+        _ai_reset()
+        calls_dup, base = [], _week_fake()
+        dup_head = f"테스트 {start.isoformat()} dinner"
+
+        def dup(system, messages, schema):
+            calls_dup.append(messages)
+            data, u = base(system, messages, schema)
+            if len(messages) == 1 and "2주차를 짜" in messages[0]["content"]:
+                first = data["meals"][0]
+                for m in data["menus"]:
+                    if m["name"] == first["head"]:
+                        m["name"] = dup_head
+                first["head"] = dup_head
+            return data, u
+        _ai_set(dup)
+        rd = ai_plan.make_plan(req, use_cache=False)
+        eq((rd.source, rd.notice), ("ai", ""), str(rd.errors))
+        again = [c[-1]["content"] for c in calls_dup if len(c) > 1 and "2주차를 짜" in c[0]["content"]]
+        check(again and "15일 안에는" in again[0] and dup_head in again[0], "앞 주와 겹친 끼니만 다시 요청해요")
+        heads_d = [m.name for p in rd.plans for d in p.all_plans for m in d.menus if m.role in ("one", "main")]
+        eq(heads_d.count(dup_head), 1, "겹친 메뉴는 1주차에만 남아요")
+
+        # '재료 남기지 않게'는 앞 주에 남은 재료를 넘겨야 해서 지금처럼 차례로 짜요
+        _ai_reset()
+        calls_seq = []
+        _ai_set(_week_fake(calls=calls_seq))
+        ai_plan.make_plan(ai_plan.replace(req, reuse=True), use_cache=False)
+        firsts_seq = [c[0]["content"] for c in calls_seq if len(c) == 1]
+        eq(len(firsts_seq), 2)
+        check(f"테스트 {(start + dt.timedelta(days=5)).isoformat()} dinner" in firsts_seq[1], "2주차 요청에 1주차 식단을 알려 줘요")
 
         # 바로 이어지는 끼니에 주재료·조리법이 같으면 안 돼요
         one = ai_plan.AIRequest(start=start, end=start + dt.timedelta(days=1), people=2, budget=400000)

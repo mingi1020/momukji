@@ -17,7 +17,9 @@
 import hashlib
 import json
 import math
+import queue
 import re
+from concurrent.futures import ThreadPoolExecutor, wait
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -32,6 +34,7 @@ from ingredients import BREAKFAST, MEALS, excluded_hits, meal_rank
 from plan_calc import WEEKDAY_KO, DayPlan, PlanResult, WeekPlan, build_shopping, day_ingredients
 
 MAX_RETRIES = 3                 # 검증 실패 시 다시 요청하는 횟수 (첫 요청 + 3번)
+MAX_PARALLEL_WEEKS = 5          # 여러 주를 동시에 AI 에 요청할 때 한 번에 보내는 최대 주 수
 WASTE_STRICT_TRIES = 2          # '재료 남기지 않게' 검사는 앞의 두 번까지만 (그 뒤엔 예산·중복을 먼저 맞춰요)
 CACHE_HOURS = 24
 MAX_DAYS = 31
@@ -396,6 +399,9 @@ def user_prompt(req: AIRequest, ctx: dict | None = None) -> str:
     head = "아래 조건으로 식단을 짜 주세요."
     if ctx.get("week"):
         head = f"전체 {ctx['weeks']}주 식단 중 {ctx['week']}주차를 짜 주세요. 앞 주 식단은 이미 정해졌어요."
+        if ctx.get("parallel"):
+            head = (f"전체 {ctx['weeks']}주 식단 중 {ctx['week']}주차를 짜 주세요. 다른 주는 동시에 짜고 있어요. "
+                    "주끼리 대표 메뉴가 겹치지 않게 [이번 주 계획]의 대표 메뉴 후보를 먼저 써 주세요.")
     season = {12: "겨울", 1: "겨울", 2: "겨울", 3: "봄", 4: "봄", 5: "봄",
               6: "여름", 7: "여름", 8: "여름"}.get(req.start.month, "가을")
     cond = [
@@ -983,47 +989,52 @@ def make_plan(req: AIRequest, seed: int | None = None, use_cache: bool = True, p
         _log_run("error", str(e), usage)
         raise AIPlanError(f"AI 호출에 실패해서 식단을 만들지 못했어요. {e}") from e
 
-    by_slot, new_ai, data_all, failed, week_budgets = {}, {}, {"menus": [], "meals": []}, [], {}
-    prior, leftover = list(ctx["prior"]), []
-    left_budget, left_slots = req.budget, len(req.slots())
-    plan_weeks = {int(w.get("week", 0)): w for w in strategy.get("weeks", [])}
-    for wi, w in enumerate(windows, start=1):
-        n = len(w.slots())
-        w = replace(w, budget=max(1000, int(left_budget * n / max(1, left_slots))))   # 앞 주에 남긴 예산은 다음 주로
-        wctx = {"week": wi, "weeks": len(windows), "prior": prior, "soft": ctx["soft"],
-                "fridge": ctx["fridge"] if wi == 1 else [], "leftover": leftover,
-                "overview": strategy.get("overview", ""), "strategy_week": plan_weeks.get(wi)}
-        label = f"{wi}/{len(windows)}주차" if len(windows) > 1 else ""
-        try:
-            got = _make_week(w, plan_system, wctx, label, say, usage, all_errors)
-        except AIError as e:          # AI 호출이 끊기면 이 주와 남은 주를 '다시 시도'로 돌려요 (앞의 통과한 주는 살려요)
-            all_errors.append(str(e))
-            for wj, rest in enumerate(windows[wi - 1:], start=wi):
-                rb = w.budget if wj == wi else max(1000, int(left_budget * len(rest.slots()) / max(1, left_slots)))
-                failed.append(_failed_week(wj, replace(rest, budget=rb), [f"AI 호출 실패: {e}"]))
-            break
-        attempts += got[0]
-        if got[1] is None:            # 끝내 검증을 통과하지 못한 주: 저장하지 않고 이 주 예산은 남겨 둬요
-            say(f"{label or '이번'} 식단은 검증을 통과하지 못했어요. 나중에 이 주만 다시 시도할 수 있어요")
-            failed.append(_failed_week(wi, w, got[4]))
-            left_budget -= w.budget
+    # 여러 주는 동시에 요청해서 기다리는 시간을 줄여요. '재료 남기지 않게'는 앞 주에 남은 재료를 다음 주에 넘겨야 해서 차례로 짜요
+    if len(windows) > 1 and not req.reuse:
+        by_slot, new_ai, data_all, failed, week_budgets, attempts = _make_weeks_parallel(
+            req, windows, ctx, strategy, plan_system, say, usage, all_errors)
+    else:
+        by_slot, new_ai, data_all, failed, week_budgets = {}, {}, {"menus": [], "meals": []}, [], {}
+        prior, leftover = list(ctx["prior"]), []
+        left_budget, left_slots = req.budget, len(req.slots())
+        plan_weeks = {int(w.get("week", 0)): w for w in strategy.get("weeks", [])}
+        for wi, w in enumerate(windows, start=1):
+            n = len(w.slots())
+            w = replace(w, budget=max(1000, int(left_budget * n / max(1, left_slots))))   # 앞 주에 남긴 예산은 다음 주로
+            wctx = {"week": wi, "weeks": len(windows), "prior": prior, "soft": ctx["soft"],
+                    "fridge": ctx["fridge"] if wi == 1 else [], "leftover": leftover,
+                    "overview": strategy.get("overview", ""), "strategy_week": plan_weeks.get(wi)}
+            label = f"{wi}/{len(windows)}주차" if len(windows) > 1 else ""
+            try:
+                got = _make_week(w, plan_system, wctx, label, say, usage, all_errors)
+            except AIError as e:          # AI 호출이 끊기면 이 주와 남은 주를 '다시 시도'로 돌려요 (앞의 통과한 주는 살려요)
+                all_errors.append(str(e))
+                for wj, rest in enumerate(windows[wi - 1:], start=wi):
+                    rb = w.budget if wj == wi else max(1000, int(left_budget * len(rest.slots()) / max(1, left_slots)))
+                    failed.append(_failed_week(wj, replace(rest, budget=rb), [f"AI 호출 실패: {e}"]))
+                break
+            attempts += got[0]
+            if got[1] is None:            # 끝내 검증을 통과하지 못한 주: 저장하지 않고 이 주 예산은 남겨 둬요
+                say(f"{label or '이번'} 식단은 검증을 통과하지 못했어요. 나중에 이 주만 다시 시도할 수 있어요")
+                failed.append(_failed_week(wi, w, got[4]))
+                left_budget -= w.budget
+                left_slots -= n
+                leftover = []
+                continue
+            wslots, wnew, wdata = got[1], got[2], got[3]
+            new_ai.update(wnew)
+            data_all = _merge(data_all, wdata)
+            _register(wnew)
+            by_slot.update(wslots)
+            for (day, meal), menus in sorted(wslots.items(), key=lambda kv: (kv[0][0], meal_rank(kv[0][1]))):
+                h = _head(menus)
+                a = _attrs_for(h, data_all)
+                prior.append({"date": day, "meal": meal, "head": h, "main": a["main"], "method": a["method"]})
+            wplans = _build_plans(wslots, w)
+            week_budgets[_week_index(req, w.start)] = w.budget
+            left_budget -= sum(p.total_cost for p in wplans)
             left_slots -= n
-            leftover = []
-            continue
-        wslots, wnew, wdata = got[1], got[2], got[3]
-        new_ai.update(wnew)
-        data_all = _merge(data_all, wdata)
-        _register(wnew)
-        by_slot.update(wslots)
-        for (day, meal), menus in sorted(wslots.items(), key=lambda kv: (kv[0][0], meal_rank(kv[0][1]))):
-            h = _head(menus)
-            a = _attrs_for(h, data_all)
-            prior.append({"date": day, "meal": meal, "head": h, "main": a["main"], "method": a["method"]})
-        wplans = _build_plans(wslots, w)
-        week_budgets[_week_index(req, w.start)] = w.budget
-        left_budget -= sum(p.total_cost for p in wplans)
-        left_slots -= n
-        leftover = _leftovers(wplans)
+            leftover = _leftovers(wplans)
 
     plans = _build_plans(by_slot, req, week_budgets) if by_slot else []
     status = "ok" if not failed else ("partial" if plans else "failed")
@@ -1044,6 +1055,85 @@ def make_plan(req: AIRequest, seed: int | None = None, use_cache: bool = True, p
 def _failed_week(week: int, w: AIRequest, errors: list) -> dict:
     return {"week": week, "start": w.start.isoformat(), "end": w.end.isoformat(), "budget": w.budget,
             "meals": len(w.slots()), "errors": [str(e)[:300] for e in errors[:5]], "request": w.to_dict()}
+
+
+def _make_weeks_parallel(req: AIRequest, windows: list, ctx: dict, strategy: dict, system: str, say,
+                         usage: dict, all_errors: list) -> tuple:
+    """여러 주를 동시에 AI 에 요청하고, 다 받은 뒤 1주차부터 차례로 앞 주와 겹치는지 다시 검사한다.
+    - 각 주 예산은 끼니 수에 비례해 미리 나눠요 (동시에 짜서 앞 주가 남긴 예산을 넘길 수 없어요)
+    - 주끼리 메뉴를 맞추는 건 전체 전략의 '주별 대표 메뉴 후보'에 맡기고, 겹치면 파이썬 검사가 잡아 그 끼니만 다시 요청해요
+    - 화면 표시(say)는 이 함수를 부른 스레드에서만 해요 (Streamlit 은 다른 스레드에서 화면을 못 바꿔요)
+    반환: (by_slot, new_ai, data_all, failed, week_budgets, 요청 횟수)"""
+    total_slots = max(1, len(req.slots()))
+    plan_weeks = {int(w.get("week", 0)): w for w in strategy.get("weeks", [])}
+    jobs = []
+    for wi, w in enumerate(windows, start=1):
+        w = replace(w, budget=max(1000, int(req.budget * len(w.slots()) / total_slots)))
+        wctx = {"week": wi, "weeks": len(windows), "prior": list(ctx["prior"]), "soft": ctx["soft"],
+                "fridge": ctx["fridge"] if wi == 1 else [], "leftover": [], "parallel": True,
+                "overview": strategy.get("overview", ""), "strategy_week": plan_weeks.get(wi)}
+        jobs.append((wi, w, wctx, f"{wi}/{len(windows)}주차"))
+
+    notes = queue.Queue()
+
+    def run(job):
+        _wi, w, wctx, label = job
+        u, errs = {}, []
+        try:
+            return _make_week(w, system, wctx, label, notes.put, u, errs), u, errs, None
+        except AIError as e:
+            return None, u, errs, e
+
+    say(f"AI 가 {len(jobs)}주 식단을 동시에 짜는 중이에요")
+    with ThreadPoolExecutor(max_workers=min(MAX_PARALLEL_WEEKS, len(jobs))) as ex:
+        futs = {ex.submit(run, j): j[0] for j in jobs}
+        pending, n_done = set(futs), 0
+        while pending:
+            done, pending = wait(pending, timeout=0.5)
+            n_done += len(done)
+            last = None
+            while not notes.empty():
+                last = notes.get_nowait()
+            if last or done:
+                say(f"{last or 'AI 가 식단을 짜는 중이에요'} · {n_done}/{len(jobs)}주 끝")
+        results = {futs[f]: f.result() for f in futs}
+
+    by_slot, new_ai, data_all, failed, week_budgets, attempts = {}, {}, {"menus": [], "meals": []}, [], {}, 0
+    prior = list(ctx["prior"])
+    for wi, w, wctx, label in jobs:
+        got, u, errs, err = results[wi]
+        _add_usage(usage, u)
+        all_errors.extend(errs)
+        if err is not None:            # 이 주만 AI 호출이 끊겼어요: 이 주만 '다시 시도'로 돌려요
+            all_errors.append(str(err))
+            failed.append(_failed_week(wi, w, [f"AI 호출 실패: {err}"]))
+            continue
+        attempts += got[0]
+        if got[1] is not None and wi > 1:
+            say(f"파이썬이 {label} 식단이 앞 주와 겹치지 않는지 확인하는 중이에요")
+            try:
+                again = _make_week(w, system, dict(wctx, prior=list(prior)), label, say, usage, all_errors, resume=got[5])
+            except AIError as e:
+                all_errors.append(str(e))
+                failed.append(_failed_week(wi, w, [f"AI 호출 실패: {e}"]))
+                continue
+            attempts += again[0] - got[0]
+            got = again
+        if got[1] is None:             # 끝내 검증을 통과하지 못한 주: 저장하지 않아요
+            say(f"{label} 식단은 검증을 통과하지 못했어요. 나중에 이 주만 다시 시도할 수 있어요")
+            failed.append(_failed_week(wi, w, got[4]))
+            continue
+        wslots, wnew, wdata = got[1], got[2], got[3]
+        new_ai.update(wnew)
+        data_all = _merge(data_all, wdata)
+        _register(wnew)
+        by_slot.update(wslots)
+        for (day, meal), menus in sorted(wslots.items(), key=lambda kv: (kv[0][0], meal_rank(kv[0][1]))):
+            h = _head(menus)
+            a = _attrs_for(h, data_all)
+            prior.append({"date": day, "meal": meal, "head": h, "main": a["main"], "method": a["method"]})
+        week_budgets[_week_index(req, w.start)] = w.budget
+    return by_slot, new_ai, data_all, failed, week_budgets, attempts
 
 
 def _log_run(status: str, message: str, usage: dict | None = None) -> None:
@@ -1152,24 +1242,36 @@ def check_strategy(data, req: AIRequest, n_weeks: int, ctx: dict) -> tuple:
     return {"overview": str(data.get("overview", ""))[:600], "weeks": [weeks[i] for i in sorted(weeks)]}, warns
 
 
-def _make_week(w: AIRequest, system: str, wctx: dict, label: str, say, usage: dict, all_errors: list) -> tuple:
+def _make_week(w: AIRequest, system: str, wctx: dict, label: str, say, usage: dict, all_errors: list,
+               resume: dict | None = None) -> tuple:
     """주 하나를 AI 로 짠다 (틀린 끼니만 다시 요청, 최대 MAX_RETRIES 번 더).
-    반환: (요청 횟수, by_slot 또는 None, 새 AI 메뉴, 합친 응답, 마지막 문제 목록). AI 호출 오류는 AIError 로 올려요"""
-    messages = [{"role": "user", "content": user_prompt(w, wctx)}]
-    merged, errors = None, []
+    resume: 앞서 통과했던 응답 상태(반환값 6번째). 주어지면 AI 를 다시 부르지 않고 지금 wctx 로 먼저 검사하고,
+            틀린 끼니가 있으면 그 대화에 이어서 다시 요청해요 (여러 주를 동시에 짠 뒤 앞 주와 겹치는지 볼 때)
+    반환: (요청 횟수, by_slot 또는 None, 새 AI 메뉴, 합친 응답, 마지막 문제 목록, 이어서 쓸 상태).
+    AI 호출 오류는 AIError 로 올려요"""
     tag = f"{label} " if label else ""
-    for attempt in range(1, MAX_RETRIES + 2):
-        say(f"AI 가 {tag}식단을 짜는 중이에요 ({attempt}/{MAX_RETRIES + 1}번째)")
-        data, u, content = ai_client.call_json(system, messages, plan_schema(w))
-        _add_usage(usage, u)
-        merged = _merge(merged, data)
+    if resume is None:
+        messages = [{"role": "user", "content": user_prompt(w, wctx)}]
+        merged, content, first, last = None, None, 1, MAX_RETRIES + 1
+    else:
+        messages, merged, content = resume["messages"], resume["merged"], resume["content"]
+        first = resume["attempt"]
+        last = max(MAX_RETRIES + 1, first + 1)      # 이어서 검사할 때도 한 번은 다시 요청할 수 있게
+    errors = []
+    for attempt in range(first, last + 1):
+        if resume is None or attempt > first:
+            say(f"AI 가 {tag}식단을 짜는 중이에요 ({attempt}/{last}번째)")
+            data, u, content = ai_client.call_json(system, messages, plan_schema(w))
+            _add_usage(usage, u)
+            merged = _merge(merged, data)
         say(f"파이썬이 {tag}식단의 재료량·가격·예산을 검증하는 중이에요")
         bad, detail = set(), {}
         # '재료 남기지 않게'는 마지막 시도에서는 다시 묻지 않아요 (남는 재료는 장보기 안내에 그대로 보여요)
         plans, errors, new_ai = validate(merged, w, bad, wctx["prior"], detail,
                                          strict_waste=w.reuse and attempt <= WASTE_STRICT_TRIES)
         if plans is not None:
-            return attempt, detail["by_slot"], new_ai, merged, []
+            return attempt, detail["by_slot"], new_ai, merged, [], {"messages": messages, "merged": merged,
+                                                                     "content": content, "attempt": attempt}
         all_errors.extend(f"[{tag}{attempt}차] {e}" for e in errors[:15])
         merged["meals"] = [r for r in merged.get("meals", []) if (r.get("date"), r.get("meal")) not in bad]
         redo = ", ".join(f"{d} {MEAL_KO.get(m, m)}({m})" for d, m in sorted(bad)) or "문제가 된 끼니"
@@ -1187,7 +1289,7 @@ def _make_week(w: AIRequest, system: str, wctx: dict, label: str, say, usage: di
                                          + (f"\n이미 쓴 대표 메뉴 (다시 쓰지 마세요. 다시 짜는 끼니끼리도 서로 달라야 해요): {', '.join(used)}"
                                             if used else ""))},
         ]
-    return MAX_RETRIES + 1, None, {}, merged, errors
+    return last, None, {}, merged, errors, None
 
 
 def _week_requests(req: AIRequest) -> list:
